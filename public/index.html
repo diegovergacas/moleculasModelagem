@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f5">
+  <meta name="description" content="Catálogo local de biomoléculas, estruturas e evidências de pesquisa.">
+  <title>Modelagem Molecular</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/vendor/3Dmol-min.js"></script>
+  <script type="module" src="/interface.mjs"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="rail">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">◎</div><div><strong>Modelagem</strong><span>Molecular</span></div></div>
+      <nav class="nav" aria-label="Navegação principal">
+        <button type="button" data-view="overview" aria-current="page"><span aria-hidden="true">▦</span> Visão geral</button>
+        <button type="button" data-view="evidence"><span aria-hidden="true">◇</span> Evidências</button>
+        <button type="button" data-view="measurements"><span aria-hidden="true">≋</span> Medições</button>
+      </nav>
+      <section class="rail-list" aria-labelledby="catalog-label">
+        <div class="rail-heading"><h2 id="catalog-label">Biomoléculas</h2><span id="catalog-count" class="count">0</span></div>
+        <div id="catalog"></div>
+      </section>
+      <footer class="rail-footer"><span class="status-dot"></span> Ambiente local</footer>
+    </aside>
+    <main class="workspace">
+      <header class="page-header">
+        <div><p id="breadcrumb" class="breadcrumb">Espaço de pesquisa</p><h1 id="page-title">Catálogo molecular</h1>
+          <p id="page-description" class="subtitle">Estruturas, fontes e medições em um só catálogo.</p></div>
+        <button id="new-molecule" class="primary" type="button"><span aria-hidden="true">+</span> Nova biomolécula</button>
+      </header>
+      <p id="status" class="status" role="status" hidden></p>
+      <section id="overview" aria-label="Visão geral">
+        <div class="stats" id="stats"></div>
+        <div class="dashboard">
+          <article class="card structure">
+            <header class="card-header"><div><h2>Estrutura 3D</h2><p id="structure-description">Visualização das coordenadas do arquivo PDB</p></div><span class="pill">PDB</span></header>
+            <div id="representation-controls" class="representation-controls" hidden>
+              <label for="representation">Representação</label>
+              <select id="representation"><option value="atoms">Átomos</option><option value="cartoon">Fitas</option></select>
+            </div>
+            <div class="stage">
+              <div id="empty-structure" class="stage-empty">
+                <span class="stage-symbol" aria-hidden="true">◎</span>
+                <h3 id="empty-title">Nenhuma estrutura selecionada</h3>
+                <p id="empty-text">Cadastre uma biomolécula com arquivo PDB ou abra o exemplo para explorar o visor.</p>
+                <button id="load-demo" class="demo-button" type="button">Abrir exemplo</button>
+              </div>
+              <canvas id="structure-canvas" tabindex="0" aria-label="Estrutura 3D. Use as setas para girar e as teclas mais e menos para ampliar e reduzir." hidden></canvas>
+              <div id="cartoon-viewer" class="cartoon-viewer" aria-label="Estrutura 3D em fitas" hidden></div>
+              <div id="viewer-bar" class="viewer-bar" hidden>
+                <span id="atom-detail" aria-live="polite"></span>
+                <button id="reset-view" type="button">Redefinir vista</button>
+              </div>
+            </div>
+            <div id="viewer-caption" class="caption" hidden></div>
+          </article>
+          <article class="card dossier">
+            <header class="card-header"><div><h2>Registro molecular</h2><p>Identificação e arquivos do registro</p></div></header>
+            <div id="record"></div>
+          </article>
+        </div>
+      </section>
+      <section id="evidence" aria-label="Evidências" hidden>
+        <article class="card">
+          <header class="card-header split"><div><h2>Consulta ao acervo</h2><p>Recupere trechos com a referência de origem.</p></div>
+            <div class="evidence-actions">
+              <button class="secondary" id="new-evidence" type="button">+ Adicionar fonte</button>
+              <button class="secondary" id="import-pdf" type="button">Importar PDF</button>
+            </div></header>
+          <form class="search" id="search-form">
+            <label for="query">Termos da consulta</label>
+            <div class="search-row"><input id="query" name="query" maxlength="600" placeholder="Ex.: intensidade relativa" required>
+              <div class="evidence-actions">
+                <button class="primary" type="submit" value="search">Buscar trechos</button>
+                <button class="secondary" type="submit" value="answer">Responder com RAG</button>
+              </div></div>
+            <div class="filters">
+              <label>Biomolécula<select id="search-molecule" name="moleculeId"></select></label>
+              <label>Tipo de fonte<select id="search-kind" name="kind"></select></label>
+              <label class="checkbox" id="semantic-option" hidden><input type="checkbox" name="semantic"> Busca semântica</label>
+            </div>
+            <p id="rag-setup" class="caption" hidden>Configure o modelo local do Ollama para respostas com referências.</p>
+          </form>
+          <div id="results" class="results" hidden></div>
+        </article>
+        <article class="card list-card">
+          <header class="card-header"><div><h2>Fontes cadastradas</h2><p>Literatura, patentes, bancos e registros internos</p></div></header>
+          <div id="source-list" class="entry-list"></div>
+        </article>
+      </section>
+      <section id="measurements" aria-label="Medições" hidden>
+        <article class="card">
+          <header class="card-header split"><div><h2>Resultados experimentais</h2><p>Valores, condições e referência para cada medição.</p></div>
+            <button class="secondary" id="new-measurement" type="button">+ Registrar medição</button></header>
+          <div id="measurement-list" class="entry-list"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <header class="dialog-header"><h2 id="editor-title"></h2><button id="dismiss" type="button" class="close-button" aria-label="Fechar">×</button></header>
+      <div id="fields" class="fields"></div>
+      <p id="editor-error" role="alert" class="form-error" hidden></p>
+      <div class="dialog-actions"><button id="cancel" class="secondary" type="button">Cancelar</button><button id="save" class="primary" type="submit">Salvar</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

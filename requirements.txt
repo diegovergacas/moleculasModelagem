@@ -1,0 +1,6 @@
+biopython==1.88
+MDAnalysis==2.11.0
+fastapi==0.166.0
+uvicorn==0.57.0
+pypdf==7.4.0
+python-multipart==0.0.34
