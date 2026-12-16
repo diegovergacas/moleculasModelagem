@@ -19,6 +19,8 @@ O navegador apresenta o catálogo e desenha a estrutura a partir das coordenadas
 
 ## Dados
 
+Consulte o [contrato da API do acervo](API_ACERVO.md) e o [registro de decisões de arquitetura](decisoes/README.md).
+
 Uma biomolécula pode ter uma sequência e um arquivo de coordenadas. A fonte pode ser geral ou associada a uma biomolécula. Cada medição aponta para uma biomolécula e para uma fonte compatível. O dossiê reúne as fontes vinculadas ao registro e as fontes gerais usadas nas suas medições. Valores com unidades, métodos ou condições diferentes ficam registrados individualmente.
 
 Os dados já cadastrados podem ser analisados sem recadastro. A inspeção usa a sequência armazenada e o conteúdo do PDB que alimenta o visor. O navegador mantém seu leitor de coordenadas para o desenho interativo.

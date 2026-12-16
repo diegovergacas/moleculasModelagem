@@ -14,6 +14,22 @@ A suíte usa Biopython e MDAnalysis reais para verificar a importação FASTA, a
 
 O teste do acervo importa PDFs, confere a deduplicação e a paginação por versão e verifica uma página sem texto. O Ollama é simulado para confirmar que a busca por trechos dispensa o modelo de chat e que o botão de RAG referencia uma página realmente recuperada.
 
+## Integração contínua
+
+O [workflow de verificações](../.github/workflows/ci.yml) roda em pushes, pull requests e execuções manuais. Usa Python 3.12 e Node.js 24 no Ubuntu. A suíte Python usa banco temporário e Ollama simulado. O job de frontend verifica a tipagem, a sintaxe da interface JavaScript e se os artefatos versionados em `public/` correspondem ao build.
+
+Para reproduzir a verificação do frontend na raiz Git, execute `npm ci`, `npm run typecheck`, `node --check public/interface.mjs`, `npm run build` e `git diff --exit-code -- public/`. O último comando permite conferir se o build deixou alterações a registrar. A configuração de lint permanece pendente.
+
+## Avaliação da recuperação e do RAG
+
+| Caso de referência | Resultado esperado |
+| --- | --- |
+| Consulta `saturno` no artigo sintético do teste | Encontrar a página 2 do PDF original e a página 1 da revisão, com links distintos. |
+| Consulta `ornitorrinco` no mesmo acervo | Retornar `insufficient` sem consultar o chat. |
+| Ollama indisponível na consulta `saturno` | Retornar `unavailable` e manter os resultados da busca. |
+
+Os PDFs sintéticos e as respostas simuladas ficam em [test_api.py](../tests/test_api.py). Ao comparar resultados com um modelo real, registre a versão dos PDFs, a revisão do prompt, os modelos de chat e de embeddings, os filtros e os parâmetros de recuperação. Confira as páginas citadas nos PDFs de origem. [Contrato da API](API_ACERVO.md)
+
 ## Conferência no navegador
 
 1. Em **Visão geral**, clique em **Abrir exemplo** e gire a estrutura. Selecione um átomo, use **Redefinir vista** e verifique em **Analisar registro** se o MDAnalysis informa 18 átomos.

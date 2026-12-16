@@ -1,6 +1,7 @@
 import json
 from io import BytesIO
 from pathlib import Path
+from shutil import copy2
 from tempfile import TemporaryDirectory
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import patch
@@ -146,6 +147,10 @@ class CatalogAPI(IsolatedAsyncioTestCase):
         document = response.json()
         self.assertEqual(document["evidenceId"], source["id"])
         self.assertEqual((document["pageCount"], document["readablePages"]), (3, 2))
+        measurement = await self.create("measurements", {
+            "moleculeId": molecule["id"], "evidenceId": source["id"], "modality": "Biofísica",
+            "metric": "Intensidade", "value": 1, "unit": "u.a.", "condition": "Teste de restauração",
+        })
         duplicate = await self.client.post("/api/evidence/pdf", data=metadata, files={
             "pdf": ("outro-nome.pdf", original, "application/pdf"),
         })
@@ -162,6 +167,9 @@ class CatalogAPI(IsolatedAsyncioTestCase):
 
         query = {"query": "saturno", "moleculeId": molecule["id"], "kind": "Artigo"}
         with patch("app.retrieval.build_opener") as opener:
+            missing = await self.client.post("/api/evidence/answer", json={**query, "query": "ornitorrinco"})
+            self.assertEqual(missing.json()["answer"]["status"], "insufficient")
+            self.assertEqual(missing.json()["results"], [])
             search_response = await self.client.post("/api/search", json=query)
             opener.assert_not_called()
             results = search_response.json()["results"]
@@ -196,3 +204,20 @@ class CatalogAPI(IsolatedAsyncioTestCase):
         self.assertEqual(len(catalog["evidence"]), 1)
         self.assertEqual(len(catalog["documents"]), 2)
         self.assertEqual(next(item["unreadablePages"] for item in catalog["documents"] if item["id"] == document["id"]), "3")
+
+        # Cada requisição já fechou sua conexão SQLite quando a cópia é feita.
+        restored_path = copy2(self.path, self.path.with_name("restored.sqlite"))
+        restored_app = create_app(restored_path)
+        async with restored_app.router.lifespan_context(restored_app):
+            async with AsyncClient(
+                transport=ASGITransport(app=restored_app), base_url="http://127.0.0.1",
+            ) as restored:
+                restored_catalog = (await restored.get("/api/catalog")).json()
+                self.assertEqual(restored_catalog["molecules"], catalog["molecules"])
+                self.assertEqual(restored_catalog["documents"], catalog["documents"])
+                restored_measurement = (await restored.get(f"/api/measurements/{measurement['id']}")).json()
+                self.assertEqual(restored_measurement["evidenceId"], source["id"])
+                restored_pdf = await restored.get(f"/api/evidence/pdf/{document['id']}")
+                self.assertEqual(restored_pdf.content, original)
+                restored_results = (await restored.post("/api/search", json=query)).json()["results"]
+                self.assertEqual(restored_results, results)

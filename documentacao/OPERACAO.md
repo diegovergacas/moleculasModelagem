@@ -30,6 +30,14 @@ Para acompanhar a saída do contêiner, execute `docker compose logs -f app` em 
 
 Após alterar o código ou a configuração, aplique com `docker compose up --build -d --wait`. O log do arquivo persiste na pasta base e o comando `docker compose logs` mostra a saída do contêiner.
 
+## Backup e restauração
+
+1. Encerre a instância que escreve no catálogo. Use `docker compose stop` no Docker ou Ctrl+C no processo Python. Copie a pasta do banco indicada em **Dados e porta** para o destino do backup.
+2. Copie o backup para uma pasta de teste. Abra a cópia no modo Python com `MODELAGEM_DB` apontando para ela. Para o Docker, use `MODELAGEM_DOCKER_DATA` apontando para a pasta de teste e `MODELAGEM_DOCKER_PORT` para selecionar uma porta disponível.
+3. Confira a abertura do catálogo, uma biomolécula, um PDF e seu link por página. Confirme o vínculo entre uma medição e sua fonte no dossiê. Use o arquivo copiado durante a validação.
+
+O schema atual é inicializado pelo catálogo. Ao introduzir uma migração que transforme dados, registre sua versão e verifique a abertura de uma cópia de um banco anterior. Confirme a integridade do catálogo e a possibilidade de restaurar a versão anterior a partir do backup.
+
 ## Ambiente Python
 
 Use Python 3.12, versão verificada para este projeto. Se o ambiente ainda não foi criado, execute na pasta interna.

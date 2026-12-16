@@ -26,6 +26,7 @@ Abra o [catálogo molecular](http://127.0.0.1:8787). Use **Abrir exemplo** para 
 
 - [Operação](documentacao/OPERACAO.md) — configuração local, Ollama e backup.
 - [Arquitetura](documentacao/ARQUITETURA.md) — organização do código, dados e escopo da versão.
+- [API do acervo](documentacao/API_ACERVO.md) — contratos de importação de PDF, busca e resposta bibliográfica.
 - [Etapas futuras](documentacao/ETAPAS_FUTURAS.md) — prioridades, critérios de aceite e propostas a detalhar.
 - [Histórico](documentacao/HISTORICO.md) — registro das alterações para desenvolvedores.
 - [Qualidade](documentacao/QUALIDADE.md) — execução dos testes e verificações manuais.

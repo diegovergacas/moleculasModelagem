@@ -2,6 +2,30 @@
 
 Registre novas alterações nesta página com data, horário e fuso, descrição, arquivos afetados e verificações executadas. Acrescente novas entradas sem apagar as anteriores. Os horários abaixo usam o fuso de Brasília quando informado.
 
+## 16/12/2026
+
+### 07:25 BRT — Verificações e documentação de engenharia
+
+- Configurado o GitHub Actions para testar a API e verificar a tipagem, a sintaxe e o build do frontend.
+- Documentados o contrato do acervo, a avaliação do RAG, a restauração do catálogo e a decisão de guardar PDFs no SQLite.
+- Ampliado o teste do acervo para conferir consulta sem evidência e restauração de uma cópia temporária com PDF e vínculo de medição. A suíte Python e os checks locais do frontend passaram.
+
+### 07:19 BRT — Guia de engenharia para agentes
+
+- Ampliado o `AGENTS.md` com as fronteiras da aplicação, os comandos de verificação e as regras de engenharia, contratos e documentação.
+- Verificados os links locais, o diff, a tipagem TypeScript e os cinco testes Python. O projeto ainda precisa de configuração de lint.
+
+### 07:12 BRT — Orientações para manutenção do roteiro
+
+- Criado `AGENTS.md` na raiz da aplicação com as regras de numeração, marcação de conclusão e registro no histórico.
+- Verificado que não havia arquivo de instruções para agentes na raiz do projeto ou nas pastas superiores consultadas.
+
+### 07:11 BRT — Organização das etapas futuras
+
+- Numeradas as subetapas em ordem sugerida e marcadas como **OK** as funcionalidades já implementadas do acervo científico.
+- A etapa 1 permanece no roteiro porque a avaliação de OCR continua pendente. A resposta com Ollama real depende de configuração e validação local.
+- Conferidos o código, os testes existentes e os guias de arquitetura e operação para identificar os itens concluídos.
+
 ## 15/12/2026
 
 ### 13:27 BRT — Acervo científico com referências por página
